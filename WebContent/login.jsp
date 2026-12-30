@@ -18,8 +18,14 @@
         <input type="password" name="password" placeholder="密码" required>
         <button type="submit">登 录</button>
     </form>
-    <% if (request.getAttribute("msg") != null) { %>
-        <div class="msg"><%= request.getAttribute("msg") %></div>
+    <%
+        String msg = (String) request.getAttribute("msg");
+        if (msg == null && request.getParameter("denied") != null) {
+            msg = "请先用对应身份登录后再访问";
+        }
+    %>
+    <% if (msg != null) { %>
+        <div class="msg"><%= msg %></div>
     <% } %>
     <div class="tip">教师 t001 / 123456　|　学生 2021001 / 123456</div>
 </div>
