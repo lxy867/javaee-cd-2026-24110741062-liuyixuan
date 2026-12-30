@@ -24,17 +24,19 @@
 javaee-cd-2026-24110741062-liuyixuan
 ├── src/com/grade
 │   ├── util/DBUtil.java              # 数据访问层：连接、通用查询/更新、资源释放
+│   ├── filter/AuthFilter.java        # 登录鉴权：未登录/越权统一跳回登录页
 │   └── servlet/
 │       ├── LoginServlet.java          # 登录 / 退出
 │       ├── StudentServlet.java        # 学生本人成绩与名次
 │       └── TeacherServlet.java        # 教师录入成绩、全班排名
 ├── WebContent
-│   ├── WEB-INF/web.xml               # Servlet 注册与 URL 映射（无注解配置）
+│   ├── WEB-INF/web.xml               # 过滤器与 Servlet 注册和 URL 映射（无注解配置）
 │   ├── WEB-INF/lib/                  # 放 mysql 驱动 jar（见第 3 步）
 │   ├── css/style.css
 │   ├── login.jsp
 │   ├── student.jsp
-│   └── teacher.jsp
+│   ├── teacher.jsp
+│   └── error.jsp                      # 数据库／系统异常统一提示页
 ├── sql/schema.sql                    # 数据库脚本
 ├── AI_LOG.md
 ├── 需求文档.md
@@ -46,7 +48,8 @@ javaee-cd-2026-24110741062-liuyixuan
 
 - 教师登录后：按学科录入学生成绩（语文/数学/英语），查看全班成绩、平均分与班级排名。
 - 学生登录后：查看本人三科成绩、平均分与班级名次。
-- 权限：未登录访问受保护页面会被重定向回登录页；学生只能看到本人数据。
+- 权限：`AuthFilter` 拦截全部请求，未登录访问受保护页面跳回登录页，学生访问教师接口/页面直接拒绝；段落 Servlet 内再校一次 role。
+- 异常：数据库连接或 SQL 失败时跳 `error.jsp` 统一提示，不会把故障伪装成「未找到该学生」。
 
 ## 四、环境要求
 
@@ -107,9 +110,10 @@ http://localhost:8080/GradeSystem/login.jsp
 ## 六、常见问题
 
 - **中文乱码**：JSP 已设 UTF-8，Servlet 已 `setCharacterEncoding("UTF-8")`，库表为 utf8mb4。
-- **连不上数据库**：确认 MySQL 已启动、`DBUtil` 账号密码正确、驱动 jar 已放入 lib。
+- **连不上数据库**：确认 MySQL 已启动、`DBUtil` 账号密码正确、驱动 jar 已放入 lib；连接失败时页面会跳 `error.jsp` 并给出排查提示。
 - **时区错误**：URL 已带 `serverTimezone=Asia/Shanghai`。
 - **找不到驱动**：代码已做 5.x/8.x 双驱动兼容（先 `com.mysql.cj.jdbc.Driver`，失败回退 `com.mysql.jdbc.Driver`）。
+- **一打开就跳回登录页**：这是 `AuthFilter` 的正常行为，请先用对应身份登录，或确认 `WEB-INF/web.xml` 中过滤器映射未被改动。
 
 ## 七、AI 使用声明
 
