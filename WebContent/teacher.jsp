@@ -18,6 +18,11 @@
     <%
         List<Map<String, Object>> students =
                 (List<Map<String, Object>>) request.getAttribute("students");
+        Object msg = request.getAttribute("msg");
+        if (students == null) {
+            response.sendRedirect(request.getContextPath() + "/login.jsp?denied=1");
+            return;
+        }
     %>
 
     <div class="panel">
@@ -26,12 +31,10 @@
             <select name="sno" required>
                 <option value="">-- 选择学生 --</option>
                 <%
-                    if (students != null) {
-                        for (Map<String, Object> s : students) {
+                    for (Map<String, Object> s : students) {
                 %>
                     <option value="<%= s.get("sno") %>"><%= s.get("name") %>（<%= s.get("sno") %>）</option>
                 <%
-                        }
                     }
                 %>
             </select>
@@ -43,8 +46,8 @@
             <input type="number" name="score" step="0.1" min="0" max="100" placeholder="成绩 0~100" required>
             <button type="submit" class="btn">保存成绩</button>
         </form>
-        <% if (request.getParameter("msg") != null) { %>
-            <div class="msg"><%= request.getParameter("msg") %></div>
+        <% if (msg != null) { %>
+            <div class="msg"><%= msg %></div>
         <% } %>
     </div>
 
@@ -53,11 +56,10 @@
         <table>
             <tr><th>名次</th><th>学号</th><th>姓名</th><th>班级</th><th>语文</th><th>数学</th><th>英语</th><th>平均分</th></tr>
             <%
-                if (students != null) {
-                    for (Map<String, Object> s : students) {
-                        boolean hasScore = s.get("chinese") != null
-                                || s.get("math") != null
-                                || s.get("english") != null;
+                for (Map<String, Object> s : students) {
+                    boolean hasScore = s.get("chinese") != null
+                            || s.get("math") != null
+                            || s.get("english") != null;
             %>
             <tr>
                 <td><%= hasScore ? s.get("rank") : "—" %></td>
@@ -70,7 +72,6 @@
                 <td><%= hasScore ? s.get("avg") : "—" %></td>
             </tr>
             <%
-                    }
                 }
             %>
         </table>

@@ -17,9 +17,17 @@
 
     <%
         Map<String, Object> me = (Map<String, Object>) request.getAttribute("me");
-        double avg = (Double) request.getAttribute("avg");
-        int rank = (Integer) request.getAttribute("rank");
-        boolean hasScore = me.get("chinese") != null || me.get("math") != null || me.get("english") != null;
+        Object avgObj = request.getAttribute("avg");
+        Object rankObj = request.getAttribute("rank");
+        if (me == null || avgObj == null || rankObj == null) {
+            response.sendRedirect(request.getContextPath() + "/login.jsp?denied=1");
+            return;
+        }
+        double avg = ((Number) avgObj).doubleValue();
+        int rank = ((Number) rankObj).intValue();
+        boolean hasScore = me.get("chinese") != null
+                || me.get("math") != null
+                || me.get("english") != null;
     %>
 
     <div class="stats">
