@@ -13,35 +13,34 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
-/**
- * 教师控制器：录入成绩（POST）、查看成绩与排名（GET）
- */
 public class TeacherServlet extends HttpServlet {
 
     private static final String[] SUBJECTS = {"chinese", "math", "english"};
+
+    private static final String[] MESSAGES = {
+            "录入成功", "成绩需在 0~100 之间", "科目不合法", "未找到该学生", "录入失败，请检查输入"
+    };
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         HttpSession session = req.getSession(false);
         if (session == null || !"teacher".equals(session.getAttribute("role"))) {
-            resp.sendRedirect(req.getContextPath() + "/login.jsp");
+            resp.sendRedirect(req.getContextPath() + "/login.jsp?denied=1");
             return;
         }
 
-        // 查询所有学生
         List<Map<String, Object>> students = DBUtil.query("SELECT * FROM student ORDER BY sno");
         for (Map<String, Object> s : students) {
             s.put("avg", avgOf(s));
         }
 
-        // 按平均分从高到低排序
         students.sort((a, b) -> Double.compare(
                 ((Number) b.get("avg")).doubleValue(),
                 ((Number) a.get("avg")).doubleValue()));
 
-        // 计算名次（同分并列）
-        int pos = 0, rank = 0;
+        int pos = 0;
+        int rank = 0;
         double prev = -1;
         for (Map<String, Object> s : students) {
             pos++;
@@ -54,6 +53,7 @@ public class TeacherServlet extends HttpServlet {
         }
 
         req.setAttribute("students", students);
+        req.setAttribute("msg", safeMessage(req.getParameter("msg")));
         req.getRequestDispatcher("/teacher.jsp").forward(req, resp);
     }
 
@@ -61,31 +61,58 @@ public class TeacherServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
+        HttpSession session = req.getSession(false);
+        if (session == null || !"teacher".equals(session.getAttribute("role"))) {
+            resp.sendRedirect(req.getContextPath() + "/login.jsp?denied=1");
+            return;
+        }
+
         String sno = req.getParameter("sno");
         String subject = req.getParameter("subject");
         String scoreStr = req.getParameter("score");
         String msg;
 
-        // 校验科目列名，防止 SQL 注入
-        if (subject == null || !Arrays.asList(SUBJECTS).contains(subject)) {
+        if (sno == null || sno.trim().isEmpty()) {
+            msg = "未找到该学生";
+        } else if (subject == null || !Arrays.asList(SUBJECTS).contains(subject)) {
             msg = "科目不合法";
         } else {
-            try {
-                double score = Double.parseDouble(scoreStr);
-                if (score < 0 || score > 100) {
-                    msg = "成绩需在 0~100 之间";
-                } else {
+            double score = parseScore(scoreStr);
+            if (score < 0 || score > 100) {
+                msg = "成绩需在 0~100 之间";
+            } else {
+                try {
                     int n = DBUtil.update(
                             "UPDATE student SET " + subject + " = ? WHERE sno = ?",
-                            score, sno);
-                    msg = n > 0 ? "录入成功" : "未找到该学生";
+                            score, sno.trim());
+                    msg = (n > 0) ? "录入成功" : "未找到该学生";
+                } catch (RuntimeException e) {
+                    msg = "录入失败，请检查输入";
                 }
-            } catch (Exception e) {
-                msg = "录入失败，请检查输入";
             }
         }
 
         resp.sendRedirect(req.getContextPath() + "/teacher?msg=" + encode(msg));
+    }
+
+    private double parseScore(String s) {
+        try {
+            return Double.parseDouble(s == null ? "" : s.trim());
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    private String safeMessage(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        for (String m : MESSAGES) {
+            if (m.equals(raw)) {
+                return m;
+            }
+        }
+        return null;
     }
 
     private String encode(String s) {
@@ -109,6 +136,6 @@ public class TeacherServlet extends HttpServlet {
         if (cnt == 0) {
             return 0;
         }
-        return Math.round(sum / cnt * 100) / 100.0;
+        return Math.round(sum / cnt * 10) / 10.0;
     }
 }

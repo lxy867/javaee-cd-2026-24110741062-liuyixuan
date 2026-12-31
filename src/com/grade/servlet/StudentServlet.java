@@ -11,9 +11,6 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
-/**
- * 学生查询成绩控制器（本人成绩、平均分、名次）
- */
 public class StudentServlet extends HttpServlet {
 
     private static final String[] SUBJECTS = {"chinese", "math", "english"};
@@ -23,7 +20,7 @@ public class StudentServlet extends HttpServlet {
             throws ServletException, IOException {
         HttpSession session = req.getSession(false);
         if (session == null || !"student".equals(session.getAttribute("role"))) {
-            resp.sendRedirect(req.getContextPath() + "/login.jsp");
+            resp.sendRedirect(req.getContextPath() + "/login.jsp?denied=1");
             return;
         }
 
@@ -31,14 +28,14 @@ public class StudentServlet extends HttpServlet {
         List<Map<String, Object>> rows = DBUtil.query(
                 "SELECT * FROM student WHERE sno = ?", sno);
         if (rows.isEmpty()) {
-            resp.sendRedirect(req.getContextPath() + "/login.jsp");
+            req.getSession().invalidate();
+            resp.sendRedirect(req.getContextPath() + "/login.jsp?denied=1");
             return;
         }
 
         Map<String, Object> me = rows.get(0);
         double avg = avgOf(me);
 
-        // 名次 = 平均分比我高的学生人数 + 1
         List<Map<String, Object>> all = DBUtil.query("SELECT * FROM student");
         int better = 0;
         for (Map<String, Object> row : all) {
@@ -53,7 +50,6 @@ public class StudentServlet extends HttpServlet {
         req.getRequestDispatcher("/student.jsp").forward(req, resp);
     }
 
-    /** 计算某学生的平均分（未录入的科目不参与平均） */
     private double avgOf(Map<String, Object> row) {
         double sum = 0;
         int cnt = 0;
@@ -67,6 +63,6 @@ public class StudentServlet extends HttpServlet {
         if (cnt == 0) {
             return 0;
         }
-        return Math.round(sum / cnt * 100) / 100.0;
+        return Math.round(sum / cnt * 10) / 10.0;
     }
 }
