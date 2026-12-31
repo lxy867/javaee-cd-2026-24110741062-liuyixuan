@@ -41,6 +41,11 @@ public class AuthFilter implements Filter {
             resp.sendRedirect(req.getContextPath() + "/login.jsp?denied=1");
             return;
         }
+        // 成绩导出同样只允许教师访问
+        if (path.startsWith("/export") && !"teacher".equals(role)) {
+            resp.sendRedirect(req.getContextPath() + "/login.jsp?denied=1");
+            return;
+        }
         if (path.startsWith("/student") && !"student".equals(role)) {
             resp.sendRedirect(req.getContextPath() + "/login.jsp?denied=1");
             return;

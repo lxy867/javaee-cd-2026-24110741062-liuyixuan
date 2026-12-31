@@ -1,19 +1,24 @@
 package com.grade.servlet;
 
-import com.grade.util.DBUtil;
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
 
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
-import java.io.IOException;
-import java.util.List;
-import java.util.Map;
 
+import com.grade.util.DBUtil;
+import com.grade.util.GradeUtil;
+
+/**
+ * 学生控制器：查看本人三科成绩、平均分、名次，以及班级平均分对照。
+ */
 public class StudentServlet extends HttpServlet {
 
-    private static final String[] SUBJECTS = {"chinese", "math", "english"};
+    private static final long serialVersionUID = 1L;
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -24,45 +29,32 @@ public class StudentServlet extends HttpServlet {
             return;
         }
 
-        String sno = (String) session.getAttribute("sno");
+        String sno = String.valueOf(session.getAttribute("sno"));
         List<Map<String, Object>> rows = DBUtil.query(
                 "SELECT * FROM student WHERE sno = ?", sno);
         if (rows.isEmpty()) {
-            req.getSession().invalidate();
+            session.invalidate();
             resp.sendRedirect(req.getContextPath() + "/login.jsp?denied=1");
             return;
         }
-
         Map<String, Object> me = rows.get(0);
-        double avg = avgOf(me);
 
         List<Map<String, Object>> all = DBUtil.query("SELECT * FROM student");
-        int better = 0;
+        GradeUtil.fillRank(all);
+        int rank = 0;
         for (Map<String, Object> row : all) {
-            if (avgOf(row) > avg) {
-                better++;
+            if (sno.equals(String.valueOf(row.get("sno")))) {
+                rank = ((Number) row.get("rank")).intValue();
+                break;
             }
         }
 
         req.setAttribute("me", me);
-        req.setAttribute("avg", avg);
-        req.setAttribute("rank", better + 1);
+        req.setAttribute("rank", Integer.valueOf(rank));
+        req.setAttribute("avg", Double.valueOf(GradeUtil.displayAvg(me)));
+        req.setAttribute("hasScore", Boolean.valueOf(GradeUtil.hasScore(me)));
+        req.setAttribute("classStat", GradeUtil.classStat(all));
+        req.setAttribute("subjectStat", GradeUtil.subjectStat(all));
         req.getRequestDispatcher("/student.jsp").forward(req, resp);
-    }
-
-    private double avgOf(Map<String, Object> row) {
-        double sum = 0;
-        int cnt = 0;
-        for (String s : SUBJECTS) {
-            Object v = row.get(s);
-            if (v != null) {
-                sum += ((Number) v).doubleValue();
-                cnt++;
-            }
-        }
-        if (cnt == 0) {
-            return 0;
-        }
-        return Math.round(sum / cnt * 10) / 10.0;
     }
 }
