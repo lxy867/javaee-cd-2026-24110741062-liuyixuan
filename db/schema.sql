@@ -51,10 +51,10 @@ INSERT INTO teacher (username, password, realname) VALUES
 ('t001', 'PBKDF2WithHmacSHA256$120000$HYBYSkw3U6CdKlc1iq8iGw==$9+O23eZrrQBpe3x3lZ84CoR+Y75xe2OzEcrzY8a8usg=', '张老师');
 
 INSERT INTO student (sno, name, password, class_name, chinese, math, english) VALUES
-('2021001', '张三', 'PBKDF2WithHmacSHA256$120000$71vhAQmOpLlFYqQItvOecA==$m8W9ITBPzzCudmE33GZxUUTyYLsLSvhk6NCE189vgIk=', '计算机2101', 88.0, 92.0, 85.0),
-('2021002', '李四', 'PBKDF2WithHmacSHA256$120000$Jz6hTriRUoVdYQxNzwdWjg==$HyarhiX0XHeAi2wQa71IC3T8ubw1drgnO+bxMo88U1s=', '计算机2101', 75.0, 80.0, 78.0),
-('2021003', '王五', 'PBKDF2WithHmacSHA256$120000$NMUXeftfTAu/uo8gCpfs1w==$30aU6gk98YrCP7uQGFqxubsaVPZWii5nzD44KmFiz/M=', '计算机2101', 90.0, 95.0, 91.0),
+('2021001', '张三', 'PBKDF2WithHmacSHA256$120000$71vhAQmOpLlFYqQItvOecA==$m8W9ITBPzzCudmE33GZxUUTyYLsLSvhk6NCE189vgIk=', '24软工2班', 88.0, 92.0, 85.0),
+('2021002', '李四', 'PBKDF2WithHmacSHA256$120000$Jz6hTriRUoVdYQxNzwdWjg==$HyarhiX0XHeAi2wQa71IC3T8ubw1drgnO+bxMo88U1s=', '24软工2班', 75.0, 80.0, 78.0),
+('2021003', '王五', 'PBKDF2WithHmacSHA256$120000$NMUXeftfTAu/uo8gCpfs1w==$30aU6gk98YrCP7uQGFqxubsaVPZWii5nzD44KmFiz/M=', '24软工2班', 90.0, 95.0, 91.0),
 ('2021004', '赵六', 'PBKDF2WithHmacSHA256$120000$8E2y/7tuhmSgu19OBpLZFg==$5OaI6VO2wBsowf1NJRXvfY/Dr+FZYBBHv5mh3rRfeDw=', '计算机2102', 68.0, 72.0, 70.0),
 ('2021005', '孙七', 'PBKDF2WithHmacSHA256$120000$tUk9noTpCje5PpL3rxl2YA==$DnDXuv15pHMsu7sa863/EIBW8cSAq6vjcCXBvUHmxjQ=', '计算机2102', 82.0, 78.0, 86.0),
 ('2021006', '周八', 'PBKDF2WithHmacSHA256$120000$fK1EXnFJvCYc5yNVXFkr1A==$SsJM4VUN5uW1rIn3yFZg7bgqEWH2nB0yKWhEpUMT8fI=', '计算机2102', NULL, NULL, NULL),
-('2021007', '吴九', 'PBKDF2WithHmacSHA256$120000$vn0lL2jI5ME1reVudgyFLw==$essGbr6xXVdaSivP7/t8WlPtet5QBnuH6B/0N1I5FS8=', '计算机2101', 59.5, 61.0, NULL);
+('2021007', '吴九', 'PBKDF2WithHmacSHA256$120000$vn0lL2jI5ME1reVudgyFLw==$essGbr6xXVdaSivP7/t8WlPtet5QBnuH6B/0N1I5FS8=', '24软工2班', 59.5, 61.0, NULL);
