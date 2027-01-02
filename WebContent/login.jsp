@@ -29,12 +29,14 @@
     </form>
     <%
         String msg = (String) request.getAttribute("msg");
+        String msgCode = (String) request.getAttribute("msgCode");
         if (msg == null && request.getParameter("denied") != null) {
+            msgCode = "AUTH-103";
             msg = "请先用对应身份登录后再访问";
         }
     %>
     <% if (msg != null) { %>
-        <div class="msg err"><%=HtmlUtil.esc(msg)%></div>
+        <div class="msg err"><% if (msgCode != null) { %>[<%=HtmlUtil.esc(msgCode)%>] <% } %><%=HtmlUtil.esc(msg)%></div>
     <% } %>
     <div class="tip">
         教师 t001 / 123456　|　学生 2021001 / 123456<br>

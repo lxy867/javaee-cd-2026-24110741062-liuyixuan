@@ -12,6 +12,7 @@
     Map<String, String> sortLinks = (Map<String, String>) request.getAttribute("sortLinks");
     Map<String, String> sortMarks = (Map<String, String>) request.getAttribute("sortMarks");
     String msg = (String) request.getAttribute("msg");
+    String msgCode = (String) request.getAttribute("msgCode");
     String msgLevel = (String) request.getAttribute("msgLevel");
     String q = (String) request.getAttribute("q");
     String qEnc = (String) request.getAttribute("qEnc");
@@ -48,7 +49,7 @@
     </div>
 
     <% if (msg != null) { %>
-    <div class="msg <%= "err".equals(msgLevel) ? "err" : "" %>"><%=HtmlUtil.esc(msg)%></div>
+    <div class="msg <%= "err".equals(msgLevel) ? "err" : "" %>"><% if (msgCode != null) { %>[<%=HtmlUtil.esc(msgCode)%>] <% } %><%=HtmlUtil.esc(msg)%></div>
     <% } %>
 
     <!-- ============ 班级统计 ============ -->

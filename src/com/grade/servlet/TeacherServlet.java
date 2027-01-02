@@ -36,26 +36,35 @@ public class TeacherServlet extends HttpServlet {
             "sno", "name", "class_name", "chinese", "math", "english", "avg"
     };
 
-    /** 操作结果消息白名单：只允许这些文案回显，避免 URL 参数注入任意文本 */
+    /**
+     * 操作结果消息白名单：文案 -> 业务提示码。
+     * 只允许这些文案回显，避免 URL 参数注入任意文本；
+     * 提示码前缀决定展示级别（OK 为成功，其余为失败），新增文案必须同时在文档登记。
+     */
     private static final Map<String, String> MESSAGES = new LinkedHashMap<String, String>();
 
     static {
-        MESSAGES.put("录入成功", "ok");
-        MESSAGES.put("新增成功", "ok");
-        MESSAGES.put("修改成功", "ok");
-        MESSAGES.put("删除成功", "ok");
-        MESSAGES.put("成绩格式不正确", "err");
-        MESSAGES.put("成绩需在 0~100 之间", "err");
-        MESSAGES.put("科目不合法", "err");
-        MESSAGES.put("未找到该学生", "err");
-        MESSAGES.put("学号和姓名不能为空", "err");
-        MESSAGES.put("学号已存在", "err");
-        MESSAGES.put("学号长度需在 1~20 个字符", "err");
-        MESSAGES.put("姓名长度需在 1~20 个字符", "err");
-        MESSAGES.put("班级长度不能超过 30 个字符", "err");
-        MESSAGES.put("密码长度需在 6~32 个字符", "err");
-        MESSAGES.put("录入失败，请检查输入", "err");
-        MESSAGES.put("无效操作", "err");
+        MESSAGES.put("录入成功", "OK-001");
+        MESSAGES.put("新增成功", "OK-002");
+        MESSAGES.put("修改成功", "OK-003");
+        MESSAGES.put("删除成功", "OK-004");
+        MESSAGES.put("成绩格式不正确", "VAL-101");
+        MESSAGES.put("成绩需在 0~100 之间", "VAL-102");
+        MESSAGES.put("科目不合法", "VAL-103");
+        MESSAGES.put("学号和姓名不能为空", "VAL-104");
+        MESSAGES.put("学号长度需在 1~20 个字符", "VAL-105");
+        MESSAGES.put("姓名长度需在 1~20 个字符", "VAL-106");
+        MESSAGES.put("班级长度不能超过 30 个字符", "VAL-107");
+        MESSAGES.put("密码长度需在 6~32 个字符", "VAL-108");
+        MESSAGES.put("未找到该学生", "BIZ-201");
+        MESSAGES.put("学号已存在", "BIZ-202");
+        MESSAGES.put("录入失败，请检查输入", "SYS-501");
+        MESSAGES.put("无效操作", "SYS-502");
+    }
+
+    /** 提示码前缀 OK 表示成功，其余前缀一律按错误展示 */
+    private static String levelOf(String code) {
+        return code != null && code.startsWith("OK-") ? "ok" : "err";
     }
 
     @Override
@@ -94,8 +103,10 @@ public class TeacherServlet extends HttpServlet {
 
         String raw = req.getParameter("msg");
         if (raw != null && MESSAGES.containsKey(raw)) {
+            String code = MESSAGES.get(raw);
             req.setAttribute("msg", raw);
-            req.setAttribute("msgLevel", MESSAGES.get(raw));
+            req.setAttribute("msgCode", code);
+            req.setAttribute("msgLevel", levelOf(code));
         }
 
         req.getRequestDispatcher("/teacher.jsp").forward(req, resp);

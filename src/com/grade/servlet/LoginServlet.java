@@ -44,7 +44,7 @@ public class LoginServlet extends HttpServlet {
         String password = req.getParameter("password");
 
         if (username.isEmpty() || password == null || password.isEmpty()) {
-            fail(req, resp, "请输入账号和密码");
+            fail(req, resp, "AUTH-101", "请输入账号和密码");
             return;
         }
 
@@ -76,7 +76,7 @@ public class LoginServlet extends HttpServlet {
             }
         }
 
-        fail(req, resp, "账号、密码或身份错误");
+        fail(req, resp, "AUTH-102", "账号、密码或身份错误");
     }
 
     private boolean check(Map<String, Object> row, String column, String password) {
@@ -94,8 +94,10 @@ public class LoginServlet extends HttpServlet {
                 PasswordUtil.hash(rawPassword), key);
     }
 
-    private void fail(HttpServletRequest req, HttpServletResponse resp, String message)
+    /** 登录失败统一回填：提示码 + 文案，并保留用户已填的身份与账号 */
+    private void fail(HttpServletRequest req, HttpServletResponse resp, String code, String message)
             throws ServletException, IOException {
+        req.setAttribute("msgCode", code);
         req.setAttribute("msg", message);
         req.setAttribute("role", req.getParameter("role"));
         req.setAttribute("username", trim(req.getParameter("username")));
